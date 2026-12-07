@@ -7,8 +7,8 @@ const faqs = [
   ['How Does a URL Shortener Work?', 'The service creates a short link and connects it to the destination URL. When someone opens the short link, they are redirected to the original page.'],
   ['What Are the Benefits of Using a Short URL?', 'Short links are easier to share in messages, social media posts, emails, and printed materials.'],
   ['What Is a Custom URL Shortener?', 'A custom URL shortener can use a branded domain or a custom alias, depending on what the service supports.'],
-  ['How Do I Shorten a URL for Free?', 'Paste a valid URL into the input field above and select Shorten Link. This demo uses the da.gd service.'],
-  ['How Do I Know Your Service Is Reliable and Scalable?', 'This is an educational front-end demo using a third-party service, not the official TinyURL platform.'],
+  ['How Do I Shorten a URL for Free?', 'Paste a valid URL into the input field above and select Shorten Link. This demo uses your connected TinyURL backend.'],
+  ['How Do I Know Your Service Is Reliable and Scalable?', 'This is an educational TinyURL-inspired project connected to its own deployed backend. It is not affiliated with the official TinyURL platform.'],
   ['Can I Use a Domain I Already Own?', 'Branded domains require a domain and a shortening service that supports custom-domain configuration.'],
 ];
 
@@ -40,9 +40,16 @@ export default function Home() {
     }
     setLoading(true); setError(false); setStatus('Creating your short link…'); setShortUrl('');
     try {
-      const response = await fetch(`https://da.gd/s?url=${encodeURIComponent(value.trim())}`);
-      const result = (await response.text()).trim();
-      if (!response.ok || !validUrl(result)) throw new Error('The shortening service could not create a link. Please try again.');
+      const response = await fetch('https://tinyurl-server-production-c1e62402.up.railway.app/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ longUrl: value.trim() }),
+      });
+      const data = await response.json();
+      const result = typeof data.shortURL === 'string' ? data.shortURL.trim() : '';
+      if (!response.ok || data.ok !== true || !validUrl(result)) {
+        throw new Error(data.err?.message || 'The backend could not create your short link. Please try again.');
+      }
       setShortUrl(result); setStatus('Your short link is ready!');
       const next = [{ original: value.trim(), short: result }, ...recent.filter(item => item.short !== result)].slice(0, 8);
       setRecent(next); sessionStorage.setItem('tinyurl-recent', JSON.stringify(next));
@@ -102,8 +109,10 @@ export default function Home() {
                 <label htmlFor="longUrl">➤ &nbsp; Long URL <span className="required">*</span></label>
                 <input id="longUrl" type="url" placeholder="Paste long URL here" value={longUrl} onChange={e => setLongUrl(e.target.value)} required />
                 <div className="form-row">
-                  <div className="field"><label htmlFor="domain">◎ &nbsp; Domain</label><select id="domain" defaultValue="da.gd"><option value="da.gd">da.gd (short links)</option></select></div>
-                  <div className="field"><label htmlFor="alias">✎ &nbsp; Alias (optional)</label><input id="alias" type="text" placeholder="Add alias here" disabled /><small>Custom aliases are not supported by da.gd.</small></div>
+                  <div className="field"><label htmlFor="domain"><svg className="globe-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Domain</label><div className="domain-select"><select id="domain" defaultValue="railway" aria-label="Short link domain">
+                    <option value="railway">tinyurl.com</option>
+                  </select><span className="domain-slash">/</span></div></div>
+                  <div className="field"><label htmlFor="alias">✎ &nbsp; Alias (optional)</label><input id="alias" type="text" placeholder="Add alias here" disabled /><small>Custom aliases are not supported by the current backend.</small></div>
                 </div>
                 <button className="submit-button" type="submit" disabled={loading}>{loading ? 'Shortening…' : 'Shorten Link'}</button>
                 <p className="terms">By clicking Shorten Link, you agree to use this educational demo responsibly. Do not shorten harmful or deceptive URLs.</p>

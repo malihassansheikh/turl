@@ -35,6 +35,10 @@ button{cursor:pointer}
 .shorten-form>input,.field input,.field select{height:39px;width:100%;border:1px solid #cbd2da;border-radius:4px;padding:8px 10px;background:#fff;color:#1c2d3c;outline:none}
 .shorten-form input:focus,.field select:focus{border-color:#087f9b;box-shadow:0 0 0 2px #087f9b1c}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:19px 0 23px}
+.globe-icon{vertical-align:-2px;margin-right:8px}
+.domain-select{display:flex;align-items:center;gap:8px}
+.domain-select select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231c2d3c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center}
+.domain-slash{flex:none;font-size:20px;color:#5f6b78}
 .field small{font-size:10px;color:#5f6b78}
 .submit-button{width:100%;min-height:42px;border:0;border-radius:4px;background:var(--green);color:#fff;font-size:15px;font-weight:600;transition:background .2s}
 .submit-button:hover{background:#176b37}
